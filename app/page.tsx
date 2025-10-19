@@ -8,14 +8,17 @@ import {
   selectSortBy,
   selectSortDirection,
   selectPaginatedUsers,
+  selectUsers as selectAllUsers, // Import selectUsers as selectAllUsers
 } from "@/lib/features/users/usersSlice";
 import type { User } from "@/lib/features/users/usersSlice";
 import { Filter } from "./components/Filter";
 import { Pagination } from "./components/Pagination";
+import { ChartComponent } from "./components/ChartComponent"; // Import ChartComponent
 
 export default function Home() {
   const dispatch = useAppDispatch();
-  const users = useAppSelector(selectPaginatedUsers);
+  const paginatedUsers = useAppSelector(selectPaginatedUsers); // Renamed to avoid conflict
+  const allUsers = useAppSelector(selectAllUsers); // Get all users for the chart
   const sortBy = useAppSelector(selectSortBy);
   const sortDirection = useAppSelector(selectSortDirection);
   const [loading, setLoading] = useState(true);
@@ -84,7 +87,7 @@ export default function Home() {
             </tr>
           </thead>
           <tbody>
-            {users.map((user) => (
+            {paginatedUsers.map((user) => (
               <tr
                 key={user.id}
                 className="border-b hover:bg-gray-50 transition-colors"
@@ -105,6 +108,10 @@ export default function Home() {
       </div>
 
       <Pagination />
+
+      <div className="mt-8"> {/* Add margin-top for spacing */}
+        <ChartComponent users={allUsers} /> {/* Pass allUsers to the chart */}
+      </div>
     </div>
   );
 }
