@@ -13,17 +13,17 @@ import {
 import type { User } from "@/lib/features/users/usersSlice";
 import { Filter } from "./components/Filter";
 import { Pagination } from "./components/Pagination";
-import { ChartComponent } from "./components/ChartComponent"; // Import ChartComponent
-import { ExportOptions } from "./components/ExportOptions"; // Import ExportOptions
-import { useSession, signOut } from "next-auth/react"; // Import useSession and signOut
-import { useRouter } from "next/navigation"; // Import useRouter
+import { ChartComponent } from "./components/ChartComponent"; 
+import { ExportOptions } from "./components/ExportOptions"; 
+import { useSession, signOut } from "next-auth/react"; 
+import { useRouter } from "next/navigation"; 
 
 export default function Home() {
   const { data: session, status } = useSession(); // Get session data
   const router = useRouter();
   const dispatch = useAppDispatch();
-  const paginatedUsers = useAppSelector(selectPaginatedUsers); // Renamed to avoid conflict
-  const allUsers = useAppSelector(selectAllUsers); // Get all users for the chart
+  const paginatedUsers = useAppSelector(selectPaginatedUsers); 
+  const allUsers = useAppSelector(selectAllUsers); 
   const sortBy = useAppSelector(selectSortBy);
   const sortDirection = useAppSelector(selectSortDirection);
   const [loading, setLoading] = useState(true);
@@ -76,7 +76,7 @@ export default function Home() {
       </div>
 
       <Filter />
-      <ExportOptions users={allUsers} /> {/* Render ExportOptions here */}
+      <ExportOptions users={allUsers} /> {}
 
       <div className="overflow-x-auto">
         <table className="min-w-full bg-white border border-gray-200 rounded-lg shadow-md">
@@ -134,8 +134,8 @@ export default function Home() {
 
       <Pagination />
 
-      <div className="mt-8"> {/* Add margin-top for spacing */}
-        <ChartComponent users={allUsers} /> {/* Pass allUsers to the chart */}
+      <div className="mt-8"> {}
+        <ChartComponent users={allUsers} /> {}
       </div>
     </div>
   );
