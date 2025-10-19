@@ -15,8 +15,12 @@ import { Filter } from "./components/Filter";
 import { Pagination } from "./components/Pagination";
 import { ChartComponent } from "./components/ChartComponent"; // Import ChartComponent
 import { ExportOptions } from "./components/ExportOptions"; // Import ExportOptions
+import { useSession, signOut } from "next-auth/react"; // Import useSession and signOut
+import { useRouter } from "next/navigation"; // Import useRouter
 
 export default function Home() {
+  const { data: session, status } = useSession(); // Get session data
+  const router = useRouter();
   const dispatch = useAppDispatch();
   const paginatedUsers = useAppSelector(selectPaginatedUsers); // Renamed to avoid conflict
   const allUsers = useAppSelector(selectAllUsers); // Get all users for the chart
@@ -25,32 +29,51 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function fetchUsers() {
-      try {
-        const res = await fetch("/api/users");
-        const data = await res.json();
-        dispatch(setUsers(data));
-      } catch (error) {
-        console.error("Error fetching users:", error);
-      } finally {
-        setLoading(false);
-      }
+    if (status === "unauthenticated") {
+      router.push("/auth/signin"); // Redirect to sign-in page if not authenticated
     }
+  }, [status, router]);
 
-    fetchUsers();
-  }, [dispatch]);
+  useEffect(() => {
+    if (status === "authenticated") { // Only fetch data if authenticated
+      async function fetchUsers() {
+        try {
+          const res = await fetch("/api/users");
+          const data = await res.json();
+          dispatch(setUsers(data));
+        } catch (error) {
+          console.error("Error fetching users:", error);
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      fetchUsers();
+    }
+  }, [dispatch, status]);
 
   const handleSort = (column: keyof User) => {
     dispatch(sortUsers(column));
   };
 
-  if (loading) return <p className="text-center mt-10">Loading users...</p>;
+  if (status === "loading" || loading) return <p className="text-center mt-10">Loading...</p>;
+  if (status === "unauthenticated") return null; // Render nothing while redirecting
 
   return (
     <div className="p-6">
-      <h1 className="text-2xl font-semibold mb-6 text-gray-800">
-        User Dashboard
-      </h1>
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-2xl font-semibold text-gray-800">
+          User Dashboard
+        </h1>
+        {session && (
+          <button
+            onClick={() => signOut()}
+            className="bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-600"
+          >
+            Sign out ({session.user?.name || session.user?.email})
+          </button>
+        )}
+      </div>
 
       <Filter />
       <ExportOptions users={allUsers} /> {/* Render ExportOptions here */}

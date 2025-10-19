@@ -59,7 +59,7 @@ export const ChartComponent: React.FC<ChartComponentProps> = ({ users }) => {
   };
 
   return (
-    <div className="p-4 bg-white rounded-lg shadow-md">
+    <div className="p-4 bg-white rounded-lg shadow-md max-w-2xl mx-auto">
       <h2 className="text-xl font-semibold mb-4">User Distribution by Role</h2>
       <Bar data={data} options={options} />
     </div>
