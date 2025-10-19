@@ -1,21 +1,23 @@
 "use client";
 
 import { useEffect, useState } from "react";
-
-interface User {
-  id: number;
-  name: string;
-  email: string;
-  role: string;
-  department: string;
-  status: string;
-  age: number;
-  joinDate: string;
-  country: string;
-}
+import { useAppDispatch, useAppSelector } from "@/lib/hooks";
+import {
+  setUsers,
+  sortUsers,
+  selectSortBy,
+  selectSortDirection,
+  selectPaginatedUsers,
+} from "@/lib/features/users/usersSlice";
+import type { User } from "@/lib/features/users/usersSlice";
+import { Filter } from "./components/Filter";
+import { Pagination } from "./components/Pagination";
 
 export default function Home() {
-  const [users, setUsers] = useState<User[]>([]);
+  const dispatch = useAppDispatch();
+  const users = useAppSelector(selectPaginatedUsers);
+  const sortBy = useAppSelector(selectSortBy);
+  const sortDirection = useAppSelector(selectSortDirection);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -23,7 +25,7 @@ export default function Home() {
       try {
         const res = await fetch("/api/users");
         const data = await res.json();
-        setUsers(data);
+        dispatch(setUsers(data));
       } catch (error) {
         console.error("Error fetching users:", error);
       } finally {
@@ -32,7 +34,11 @@ export default function Home() {
     }
 
     fetchUsers();
-  }, []);
+  }, [dispatch]);
+
+  const handleSort = (column: keyof User) => {
+    dispatch(sortUsers(column));
+  };
 
   if (loading) return <p className="text-center mt-10">Loading users...</p>;
 
@@ -42,19 +48,39 @@ export default function Home() {
         User Dashboard
       </h1>
 
+      <Filter />
+
       <div className="overflow-x-auto">
         <table className="min-w-full bg-white border border-gray-200 rounded-lg shadow-md">
           <thead className="bg-red-500 border-b text-white">
             <tr>
-              <th className="py-3 px-4 text-left">ID</th>
-              <th className="py-3 px-4 text-left">Name</th>
-              <th className="py-3 px-4 text-left">Email</th>
-              <th className="py-3 px-4 text-left">Role</th>
-              <th className="py-3 px-4 text-left">Department</th>
-              <th className="py-3 px-4 text-left">Status</th>
-              <th className="py-3 px-4 text-left">Age</th>
-              <th className="py-3 px-4 text-left">Join Date</th>
-              <th className="py-3 px-4 text-left">Country</th>
+              <th className="py-3 px-4 text-left cursor-pointer" onClick={() => handleSort('id')}>
+                ID {sortBy === 'id' && (sortDirection === 'asc' ? '▲' : '▼')}
+              </th>
+              <th className="py-3 px-4 text-left cursor-pointer" onClick={() => handleSort('name')}>
+                Name {sortBy === 'name' && (sortDirection === 'asc' ? '▲' : '▼')}
+              </th>
+              <th className="py-3 px-4 text-left cursor-pointer" onClick={() => handleSort('email')}>
+                Email {sortBy === 'email' && (sortDirection === 'asc' ? '▲' : '▼')}
+              </th>
+              <th className="py-3 px-4 text-left cursor-pointer" onClick={() => handleSort('role')}>
+                Role {sortBy === 'role' && (sortDirection === 'asc' ? '▲' : '▼')}
+              </th>
+              <th className="py-3 px-4 text-left cursor-pointer" onClick={() => handleSort('department')}>
+                Department {sortBy === 'department' && (sortDirection === 'asc' ? '▲' : '▼')}
+              </th>
+              <th className="py-3 px-4 text-left cursor-pointer" onClick={() => handleSort('status')}>
+                Status {sortBy === 'status' && (sortDirection === 'asc' ? '▲' : '▼')}
+              </th>
+              <th className="py-3 px-4 text-left cursor-pointer" onClick={() => handleSort('age')}>
+                Age {sortBy === 'age' && (sortDirection === 'asc' ? '▲' : '▼')}
+              </th>
+              <th className="py-3 px-4 text-left cursor-pointer" onClick={() => handleSort('joinDate')}>
+                Join Date {sortBy === 'joinDate' && (sortDirection === 'asc' ? '▲' : '▼')}
+              </th>
+              <th className="py-3 px-4 text-left cursor-pointer" onClick={() => handleSort('country')}>
+                Country {sortBy === 'country' && (sortDirection === 'asc' ? '▲' : '▼')}
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -77,6 +103,8 @@ export default function Home() {
           </tbody>
         </table>
       </div>
+
+      <Pagination />
     </div>
   );
 }
