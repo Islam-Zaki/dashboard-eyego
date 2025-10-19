@@ -10,8 +10,7 @@ const handler = NextAuth({
         password: { label: "Password", type: "password" },
       },
       async authorize(credentials, req) {
-        // This is where you would typically query your database to find the user
-        // For this example, we'll use a hardcoded user
+
         if (credentials?.username === "test" && credentials?.password === "test") {
           return { id: "1", name: "Test User", email: "test@example.com" };
         }
@@ -20,7 +19,7 @@ const handler = NextAuth({
     }),
   ],
   pages: {
-    signIn: "/auth/signin", // Custom sign-in page
+    signIn: "/auth/signin", 
   },
   session: {
     strategy: "jwt",
