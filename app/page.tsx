@@ -14,6 +14,7 @@ import type { User } from "@/lib/features/users/usersSlice";
 import { Filter } from "./components/Filter";
 import { Pagination } from "./components/Pagination";
 import { ChartComponent } from "./components/ChartComponent"; // Import ChartComponent
+import { ExportOptions } from "./components/ExportOptions"; // Import ExportOptions
 
 export default function Home() {
   const dispatch = useAppDispatch();
@@ -52,6 +53,7 @@ export default function Home() {
       </h1>
 
       <Filter />
+      <ExportOptions users={allUsers} /> {/* Render ExportOptions here */}
 
       <div className="overflow-x-auto">
         <table className="min-w-full bg-white border border-gray-200 rounded-lg shadow-md">
